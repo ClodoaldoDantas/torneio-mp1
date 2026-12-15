@@ -47,6 +47,10 @@
     "name": "Time 3",
     "group": "B",
     "leader": "Marcelo",
-    "players": [{ "name": "Marcelo", "isLeader": true }, { "name": "Danny" }, { "name": "Almeida" }]
+    "players": [
+      { "name": "Marcelo", "isLeader": true },
+      { "name": "Rogério" },
+      { "name": "Almeida" }
+    ]
   }
 ]
