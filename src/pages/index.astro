@@ -15,9 +15,8 @@ if (!tournamentEntry) {
 const tournament = tournamentEntry.data
 
 const scorersEntry = await getEntry('stats', 'scorers')
-const assistsEntry = await getEntry('stats', 'assists')
-if (!scorersEntry || !assistsEntry) {
-  throw new Error('Dados de estatísticas não encontrados em src/data/stats.json')
+if (!scorersEntry) {
+  throw new Error('Dados de artilharia não encontrados em src/data/stats.json')
 }
 
 const teamEntries = await getCollection('teams')
@@ -219,7 +218,7 @@ const tabs = [
       </div>
     </section>
 
-    <StatsSection scorers={scorersEntry.data} assists={assistsEntry.data} teamsById={teamsById} />
+    <StatsSection scorers={scorersEntry.data} teamsById={teamsById} />
   </main>
 
   <footer class="border-t border-slate-200/80 bg-white/60 mt-10">

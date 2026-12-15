@@ -46,7 +46,7 @@ Todos os dados do torneio ficam em 4 arquivos JSON dentro de `src/data/`, valida
 | `src/data/tournament.json` | Título, subtítulo, local, data, horário e `championTeamId` (opcional)                                |
 | `src/data/teams.json`      | Os 6 times, grupos (`A` ou `B`), líderes e jogadores                                                 |
 | `src/data/matches.json`    | Partidas de `grupo-a`, `grupo-b`, `semifinal` e `final` (também alimenta a classificação dos grupos) |
-| `src/data/stats.json`      | Rankings manuais de `scorers` (Artilharia) e `assists` (Assistências)                                |
+| `src/data/stats.json`      | Ranking manual de `scorers` (Artilharia)                                                             |
 
 ### Exemplos rápidos de edição
 
@@ -100,9 +100,9 @@ A tabela de classificação dos **Grupos A e B** é calculada automaticamente a 
 - **Critérios de desempate**: Pontos (`P`) → Vitórias (`V`) → Saldo de gols (`SG`) → Gols pró (`GP`) → Confronto direto (entre dois times empatados) → ordem em `src/data/teams.json`.
 - Os dois primeiros colocados de cada grupo ficam destacados como classificados para a semifinal.
 
-#### 4. Atualizar artilheiros e assistentes (`src/data/stats.json`)
+#### 4. Atualizar artilheiros (`src/data/stats.json`)
 
-Adicione entradas em `scorers.entries` e `assists.entries` usando o `teamId` correspondente (`"time-1"` a `"time-6"`). A página ordena automaticamente do maior para o menor `count`:
+Adicione entradas em `scorers.entries` usando o `teamId` correspondente (`"time-1"` a `"time-6"`). A página ordena automaticamente do maior para o menor `count`:
 
 ```json
 {
@@ -114,12 +114,6 @@ Adicione entradas em `scorers.entries` e `assists.entries` usando o `teamId` cor
       { "player": "Vinicius", "teamId": "time-4", "count": 4 },
       { "player": "Caleb", "teamId": "time-1", "count": 3 }
     ]
-  },
-  "assists": {
-    "title": "Assistências",
-    "unitSingular": "assistência",
-    "unitPlural": "assistências",
-    "entries": [{ "player": "Neto", "teamId": "time-2", "count": 2 }]
   }
 }
 ```
