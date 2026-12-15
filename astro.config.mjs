@@ -6,4 +6,6 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
   },
+  site: 'https://clodoaldodantas.github.io',
+  base: '/torneio-mp1',
 })
