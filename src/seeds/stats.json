@@ -1,0 +1,14 @@
+{
+  "scorers": {
+    "title": "Artilharia",
+    "unitSingular": "gol",
+    "unitPlural": "gols",
+    "entries": []
+  },
+  "assists": {
+    "title": "Assistências",
+    "unitSingular": "assistência",
+    "unitPlural": "assistências",
+    "entries": []
+  }
+}

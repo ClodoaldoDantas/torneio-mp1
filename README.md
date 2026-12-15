@@ -17,6 +17,9 @@ pnpm check
 # Testes unitários da classificação automática
 pnpm test
 
+# Resetar os arquivos JSON de src/data/ para o estado inicial
+pnpm data:reset
+
 # Verificação de lint (ESLint) e formatação (Prettier)
 pnpm lint
 pnpm format:check

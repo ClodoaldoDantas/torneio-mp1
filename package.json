@@ -8,6 +8,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "test": "node --test tests/standings.test.ts",
+    "data:reset": "cp src/seeds/*.json src/data/",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
