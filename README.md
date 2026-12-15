@@ -1,6 +1,8 @@
 # Torneio MP1 · Futsal 3×3
 
-Página estática do torneio de futsal do condomínio, construída com **Astro**, **Tailwind CSS v4** e **Content Collections** baseadas em arquivos JSON.
+Página estática do torneio de futsal do meu condomínio, construída com **Astro**, **Tailwind CSS v4** e **Content Collections** baseadas em arquivos JSON.
+
+![Texto alternativo](./public/og-image.png)
 
 ## Como rodar localmente
 
