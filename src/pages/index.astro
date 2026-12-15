@@ -1,0 +1,310 @@
+---
+import { getCollection, getEntry } from 'astro:content'
+import Layout from '../layouts/Layout.astro'
+import Header from '../components/Header.astro'
+import StandingsTable from '../components/StandingsTable.astro'
+import MatchCard from '../components/MatchCard.astro'
+import TeamRosterGrid from '../components/TeamRosterGrid.astro'
+import StatsSection from '../components/StatsSection.astro'
+import { calculateGroupStandings } from '../lib/standings'
+
+const tournamentEntry = await getEntry('tournament', 'info')
+if (!tournamentEntry) {
+  throw new Error('Dados do torneio não encontrados em src/data/tournament.json')
+}
+const tournament = tournamentEntry.data
+
+const scorersEntry = await getEntry('stats', 'scorers')
+const assistsEntry = await getEntry('stats', 'assists')
+if (!scorersEntry || !assistsEntry) {
+  throw new Error('Dados de estatísticas não encontrados em src/data/stats.json')
+}
+
+const teamEntries = await getCollection('teams')
+const matchEntries = await getCollection('matches')
+
+const teamsById = new Map(teamEntries.map((entry) => [entry.data.id, entry.data]))
+
+const allTeams = teamEntries.map((e) => e.data)
+const allMatches = matchEntries.map((e) => e.data)
+
+const teamsA = allTeams.filter((t) => t.group === 'A')
+const teamsB = allTeams.filter((t) => t.group === 'B')
+const matchesA = allMatches.filter((m) => m.stage === 'grupo-a').sort((a, b) => a.order - b.order)
+const matchesB = allMatches.filter((m) => m.stage === 'grupo-b').sort((a, b) => a.order - b.order)
+
+const groupConfigs = [
+  {
+    id: 'grupo-a',
+    label: 'Grupo A',
+    groupKey: 'A' as const,
+    standings: calculateGroupStandings('A', teamsA, matchesA),
+    matches: matchesA,
+    teams: teamsA,
+  },
+  {
+    id: 'grupo-b',
+    label: 'Grupo B',
+    groupKey: 'B' as const,
+    standings: calculateGroupStandings('B', teamsB, matchesB),
+    matches: matchesB,
+    teams: teamsB,
+  },
+]
+
+const semiMatches = allMatches
+  .filter((m) => m.stage === 'semifinal')
+  .sort((a, b) => a.order - b.order)
+
+const finalMatches = allMatches.filter((m) => m.stage === 'final').sort((a, b) => a.order - b.order)
+
+const finalMatch = finalMatches[0]
+
+function resolveWinnerTeamId(match: typeof finalMatch | undefined): string | null {
+  if (!match || match.status !== 'encerrado') return null
+  if (typeof match.homeScore !== 'number' || typeof match.awayScore !== 'number') {
+    return null
+  }
+  if (match.homeScore > match.awayScore) return match.homeTeamId ?? null
+  if (match.awayScore > match.homeScore) return match.awayTeamId ?? null
+  if (typeof match.homePenalties === 'number' && typeof match.awayPenalties === 'number') {
+    if (match.homePenalties > match.awayPenalties) return match.homeTeamId ?? null
+    if (match.awayPenalties > match.homePenalties) return match.awayTeamId ?? null
+  }
+  return null
+}
+
+const championId = tournament.championTeamId ?? resolveWinnerTeamId(finalMatch)
+const championTeam = championId ? teamsById.get(championId) : undefined
+
+const tabs = [
+  { id: 'grupo-a', label: 'Grupo A' },
+  { id: 'grupo-b', label: 'Grupo B' },
+  { id: 'semifinal', label: 'Semifinal' },
+  { id: 'final', label: 'Final' },
+]
+---
+
+<Layout title={`${tournament.name} · ${tournament.subtitle}`}>
+  <main class="w-full max-w-4xl mx-auto px-4 py-6 sm:px-6 sm:py-10 space-y-8 flex-1">
+    <Header tournament={tournament} />
+
+    <section aria-label="Fases do torneio" class="space-y-5">
+      {/* Navegação por abas */}
+      <div
+        role="tablist"
+        aria-label="Fases do torneio"
+        class="grid grid-cols-4 gap-1 rounded-xl bg-slate-200/75 p-1"
+      >
+        {tabs.map((tab, index) => {
+          const isDefault = index === 0
+          return (
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${tab.id}`}
+              data-tab-target={tab.id}
+              aria-selected={isDefault ? 'true' : 'false'}
+              aria-controls={`panel-${tab.id}`}
+              tabindex={isDefault ? 0 : -1}
+              class={`rounded-lg px-2 py-2.5 text-xs sm:text-sm transition-all cursor-pointer truncate focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 ${
+                isDefault
+                  ? 'bg-white text-emerald-700 font-semibold shadow-xs'
+                  : 'text-slate-600 font-medium hover:text-slate-900'
+              }`}
+            >
+              {tab.label}
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Painéis: Grupo A e Grupo B */}
+      {groupConfigs.map((group, index) => (
+        <div
+          role="tabpanel"
+          id={`panel-${group.id}`}
+          aria-labelledby={`tab-${group.id}`}
+          hidden={index !== 0}
+          class="space-y-6"
+        >
+          <StandingsTable groupName={group.groupKey} rows={group.standings} teamsById={teamsById} />
+
+          <section class="space-y-3">
+            <h3 class="text-sm font-semibold text-slate-900">Partidas — {group.label}</h3>
+            <div class="grid grid-cols-1 gap-3">
+              {group.matches.map((match) => (
+                <MatchCard match={match} teamsById={teamsById} />
+              ))}
+            </div>
+          </section>
+
+          <TeamRosterGrid teams={group.teams} />
+        </div>
+      ))}
+
+      {/* Painel: Semifinal */}
+      <div
+        role="tabpanel"
+        id="panel-semifinal"
+        aria-labelledby="tab-semifinal"
+        hidden
+        class="space-y-4"
+      >
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 class="text-sm font-semibold text-slate-900">Confrontos da Semifinal</h2>
+          <span class="text-xs text-slate-500">Jogo único · Pênaltis no empate</span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3">
+          {semiMatches.map((match) => (
+            <MatchCard match={match} teamsById={teamsById} />
+          ))}
+        </div>
+      </div>
+
+      {/* Painel: Final */}
+      <div role="tabpanel" id="panel-final" aria-labelledby="tab-final" hidden class="space-y-4">
+        {championTeam && (
+          <div class="rounded-2xl border border-amber-200 bg-amber-50/60 p-5 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+              <div class="h-11 w-11 rounded-xl bg-amber-100 border border-amber-200 flex items-center justify-center text-amber-700 shrink-0">
+                <svg
+                  class="h-6 w-6"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                  <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                  <path d="M4 22h16" />
+                  <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                  <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                  <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                </svg>
+              </div>
+              <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-700">
+                  Campeão do Torneio
+                </p>
+                <p class="text-lg font-bold text-slate-900">
+                  {championTeam.name} ({championTeam.leader})
+                </p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              {championTeam.players.map((p) => (
+                <span class="rounded-full bg-white border border-amber-200/80 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                  {p.name}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 class="text-sm font-semibold text-slate-900">Grande Final</h2>
+          <span class="text-xs text-slate-500">Jogo único · Pênaltis no empate</span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3">
+          {finalMatches.map((match) => (
+            <MatchCard match={match} teamsById={teamsById} featured />
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <StatsSection scorers={scorersEntry.data} assists={assistsEntry.data} teamsById={teamsById} />
+  </main>
+
+  <footer class="border-t border-slate-200/80 bg-white/60 mt-10">
+    <div class="max-w-4xl mx-auto px-4 py-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+      <span>
+        {tournament.name} · {tournament.location}
+      </span>
+      <span>{tournament.date}</span>
+    </div>
+  </footer>
+
+  <script>
+    const tabButtons = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('[role="tab"][data-tab-target]')
+    )
+    const tabPanels = Array.from(document.querySelectorAll<HTMLElement>('[role="tabpanel"]'))
+
+    const validIds = new Set(tabButtons.map((btn) => btn.dataset.tabTarget).filter(Boolean))
+
+    const activeClasses = ['bg-white', 'text-emerald-700', 'font-semibold', 'shadow-xs']
+    const inactiveClasses = ['text-slate-600', 'font-medium', 'hover:text-slate-900']
+
+    function activateTab(tabId: string, updateHash = false) {
+      if (!validIds.has(tabId)) return
+
+      for (const btn of tabButtons) {
+        const isTarget = btn.dataset.tabTarget === tabId
+        btn.setAttribute('aria-selected', String(isTarget))
+        btn.setAttribute('tabindex', isTarget ? '0' : '-1')
+        btn.classList.remove(...(isTarget ? inactiveClasses : activeClasses))
+        btn.classList.add(...(isTarget ? activeClasses : inactiveClasses))
+      }
+
+      for (const panel of tabPanels) {
+        panel.hidden = panel.id !== `panel-${tabId}`
+      }
+
+      if (updateHash) {
+        history.replaceState(null, '', `#${tabId}`)
+      }
+    }
+
+    for (const btn of tabButtons) {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tabTarget
+        if (target) activateTab(target, true)
+      })
+
+      btn.addEventListener('keydown', (event) => {
+        const currentIndex = tabButtons.indexOf(btn)
+        if (currentIndex === -1) return
+
+        let nextIndex: number | null = null
+        if (event.key === 'ArrowRight') {
+          nextIndex = (currentIndex + 1) % tabButtons.length
+        } else if (event.key === 'ArrowLeft') {
+          nextIndex = (currentIndex - 1 + tabButtons.length) % tabButtons.length
+        } else if (event.key === 'Home') {
+          nextIndex = 0
+        } else if (event.key === 'End') {
+          nextIndex = tabButtons.length - 1
+        }
+
+        if (nextIndex !== null) {
+          event.preventDefault()
+          const nextBtn = tabButtons[nextIndex]
+          const target = nextBtn.dataset.tabTarget
+          if (target) {
+            activateTab(target, true)
+            nextBtn.focus()
+          }
+        }
+      })
+    }
+
+    function syncFromHash() {
+      const hash = window.location.hash.replace('#', '')
+      if (hash && validIds.has(hash)) {
+        activateTab(hash, false)
+      } else {
+        activateTab('grupo-a', false)
+      }
+    }
+
+    syncFromHash()
+    window.addEventListener('hashchange', syncFromHash)
+  </script>
+</Layout>

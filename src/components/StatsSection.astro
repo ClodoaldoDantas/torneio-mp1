@@ -1,0 +1,117 @@
+---
+import type { CollectionEntry } from 'astro:content'
+
+interface Props {
+  scorers: CollectionEntry<'stats'>['data']
+  assists: CollectionEntry<'stats'>['data']
+  teamsById: Map<string, CollectionEntry<'teams'>['data']>
+}
+
+const { scorers, assists, teamsById } = Astro.props
+
+const boards = [
+  { key: 'scorers', data: scorers, emptyText: 'Nenhum gol registrado ainda.' },
+  { key: 'assists', data: assists, emptyText: 'Nenhuma assistência registrada ainda.' },
+]
+---
+
+<section class="space-y-4" aria-labelledby="destaques-heading">
+  <div class="flex items-baseline justify-between gap-2">
+    <h2 id="destaques-heading" class="text-base sm:text-lg font-bold tracking-tight text-slate-900">
+      Destaques do Torneio
+    </h2>
+    <span class="text-xs text-slate-500">Ranking individual</span>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    {boards.map(({ key, data, emptyText }) => {
+      const sortedEntries = [...data.entries].sort((a, b) => b.count - a.count)
+
+      return (
+        <div class="rounded-2xl border border-slate-200/90 bg-white shadow-xs overflow-hidden flex flex-col">
+          <div class="px-4 py-3.5 sm:px-5 border-b border-slate-100 flex items-center justify-between gap-2">
+            <h3 class="text-sm font-semibold text-slate-900 flex items-center gap-2">
+              {key === 'scorers' ? (
+                <svg
+                  class="h-4 w-4 text-emerald-600 shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="m12 7 3.5 2.5-1.3 4h-4.4l-1.3-4L12 7Z" />
+                </svg>
+              ) : (
+                <svg
+                  class="h-4 w-4 text-emerald-600 shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" />
+                </svg>
+              )}
+              {data.title}
+            </h3>
+            {sortedEntries.length > 0 && (
+              <span class="text-xs text-slate-500 tabular-nums">
+                {sortedEntries.length} {sortedEntries.length === 1 ? 'jogador' : 'jogadores'}
+              </span>
+            )}
+          </div>
+
+          {sortedEntries.length === 0 ? (
+            <div class="px-4 py-8 text-center flex flex-col items-center justify-center gap-1.5 flex-1">
+              <p class="text-sm font-medium text-slate-500">{emptyText}</p>
+              <p class="text-xs text-slate-400">
+                Os destaques serão atualizados ao longo dos jogos.
+              </p>
+            </div>
+          ) : (
+            <ul class="divide-y divide-slate-100">
+              {sortedEntries.map((entry, idx) => {
+                const rank = idx + 1
+                const team = teamsById.get(entry.teamId)
+                const unit = entry.count === 1 ? data.unitSingular : data.unitPlural
+
+                return (
+                  <li class="px-4 py-3 sm:px-5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <span
+                        class={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold tabular-nums shrink-0 ${
+                          rank === 1 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'
+                        }`}
+                      >
+                        {rank}º
+                      </span>
+                      <div class="min-w-0">
+                        <p class="text-sm font-semibold text-slate-900 truncate">{entry.player}</p>
+                        <p class="text-xs text-slate-500 truncate">
+                          {team ? `${team.name} · ${team.leader}` : entry.teamId}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div class="text-right shrink-0 tabular-nums">
+                      <span class="text-base font-bold text-slate-900">{entry.count}</span>
+                      <span class="text-xs text-slate-500 ml-1">{unit}</span>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </div>
+      )
+    })}
+  </div>
+</section>

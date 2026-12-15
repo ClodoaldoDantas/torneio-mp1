@@ -1,0 +1,108 @@
+---
+import type { CollectionEntry } from 'astro:content'
+import type { StandingRow } from '../lib/standings'
+
+interface Props {
+  groupName: string
+  rows: StandingRow[]
+  teamsById: Map<string, CollectionEntry<'teams'>['data']>
+}
+
+const { groupName, rows, teamsById } = Astro.props
+
+const sortedRows = [...rows].sort((a, b) => a.position - b.position)
+
+function formatGoalDiff(gf: number, ga: number): string {
+  const diff = gf - ga
+  if (diff > 0) return `+${diff}`
+  return String(diff)
+}
+---
+
+<section class="rounded-2xl border border-slate-200/90 bg-white shadow-xs overflow-hidden">
+  <div class="px-4 py-3.5 sm:px-5 border-b border-slate-100 flex items-center justify-between gap-2">
+    <h2 class="text-sm font-semibold text-slate-900">Classificação — Grupo {groupName}</h2>
+    <span class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+      <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+      Top 2 classificam
+    </span>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="w-full text-left border-collapse text-sm">
+      <thead>
+        <tr class="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <th scope="col" class="py-2.5 pl-4 pr-2 w-10">
+            #
+          </th>
+          <th scope="col" class="py-2.5 px-2 min-w-[140px]">
+            Time
+          </th>
+          <th scope="col" class="py-2.5 px-2 text-center font-bold text-slate-700" title="Pontos">
+            P
+          </th>
+          <th scope="col" class="py-2.5 px-2 text-center" title="Jogos">
+            J
+          </th>
+          <th scope="col" class="py-2.5 px-2 text-center" title="Vitórias">
+            V
+          </th>
+          <th scope="col" class="py-2.5 px-2 text-center" title="Empates">
+            E
+          </th>
+          <th scope="col" class="py-2.5 px-2 text-center" title="Derrotas">
+            D
+          </th>
+          <th scope="col" class="py-2.5 px-2 text-center" title="Saldo de Gols">
+            SG
+          </th>
+          <th scope="col" class="py-2.5 pl-2 pr-4 text-center" title="Gols Pró">
+            GP
+          </th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {sortedRows.map((row) => {
+          const team = teamsById.get(row.teamId)
+          const isQualified = row.position <= 2
+          const sg = formatGoalDiff(row.goalsFor, row.goalsAgainst)
+
+          return (
+            <tr
+              class={
+                isQualified
+                  ? 'bg-emerald-50/25 hover:bg-emerald-50/50 transition-colors'
+                  : 'hover:bg-slate-50/70 transition-colors'
+              }
+            >
+              <td class="py-3 pl-4 pr-2 tabular-nums">
+                <span class="inline-flex items-center gap-1.5 font-semibold text-slate-700">
+                  <span
+                    class={`h-2 w-1 rounded-full ${isQualified ? 'bg-emerald-500' : 'bg-slate-200'}`}
+                    aria-hidden="true"
+                  ></span>
+                  {row.position}
+                </span>
+              </td>
+              <td class="py-3 px-2">
+                <div class="flex flex-col sm:flex-row sm:items-baseline sm:gap-1.5">
+                  <span class="font-semibold text-slate-900">{team ? team.name : row.teamId}</span>
+                  {team && <span class="text-xs text-slate-500">({team.leader})</span>}
+                </div>
+              </td>
+              <td class="py-3 px-2 text-center font-bold text-slate-900 tabular-nums">
+                {row.points}
+              </td>
+              <td class="py-3 px-2 text-center text-slate-600 tabular-nums">{row.played}</td>
+              <td class="py-3 px-2 text-center text-slate-600 tabular-nums">{row.wins}</td>
+              <td class="py-3 px-2 text-center text-slate-600 tabular-nums">{row.draws}</td>
+              <td class="py-3 px-2 text-center text-slate-600 tabular-nums">{row.losses}</td>
+              <td class="py-3 px-2 text-center text-slate-600 tabular-nums">{sg}</td>
+              <td class="py-3 pl-2 pr-4 text-center text-slate-600 tabular-nums">{row.goalsFor}</td>
+            </tr>
+          )
+        })}
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -1,0 +1,52 @@
+[
+  {
+    "id": "time-4",
+    "name": "Time 4",
+    "group": "A",
+    "leader": "Vinicius",
+    "players": [{ "name": "Vinicius", "isLeader": true }, { "name": "Heitor" }, { "name": "Davi" }]
+  },
+  {
+    "id": "time-5",
+    "name": "Time 5",
+    "group": "A",
+    "leader": "Victor",
+    "players": [{ "name": "Victor", "isLeader": true }, { "name": "Ary" }, { "name": "Luiggi" }]
+  },
+  {
+    "id": "time-6",
+    "name": "Time 6",
+    "group": "A",
+    "leader": "Orlando",
+    "players": [{ "name": "Orlando", "isLeader": true }, { "name": "Luiz" }, { "name": "Adriano" }]
+  },
+  {
+    "id": "time-1",
+    "name": "Time 1",
+    "group": "B",
+    "leader": "Caleb",
+    "players": [
+      { "name": "Caleb", "isLeader": true },
+      { "name": "Lucas Rangel" },
+      { "name": "Nielson" }
+    ]
+  },
+  {
+    "id": "time-2",
+    "name": "Time 2",
+    "group": "B",
+    "leader": "Neto",
+    "players": [
+      { "name": "Neto", "isLeader": true },
+      { "name": "Clodoaldo" },
+      { "name": "João Felipe" }
+    ]
+  },
+  {
+    "id": "time-3",
+    "name": "Time 3",
+    "group": "B",
+    "leader": "Marcelo",
+    "players": [{ "name": "Marcelo", "isLeader": true }, { "name": "Danny" }, { "name": "Almeida" }]
+  }
+]
