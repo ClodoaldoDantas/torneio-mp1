@@ -6,61 +6,43 @@ interface Props {
 }
 
 const { tournament } = Astro.props
+const base = import.meta.env.BASE_URL.replace(/\/$/, '')
 ---
 
-<header class="rounded-2xl border border-slate-200/90 bg-white shadow-xs overflow-hidden">
-  <div class="h-1.5 w-full bg-emerald-600"></div>
-  <div class="px-5 py-5 sm:px-7 sm:py-6 flex flex-col gap-3">
-    <div class="flex flex-wrap items-center gap-2.5">
-      <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-200/80">
-        <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>
-        {tournament.subtitle}
-      </span>
-    </div>
+<header class="relative sm:pt-7">
+  <div class="relative overflow-hidden rounded-2xl bg-slate-900 shadow-lg shadow-slate-900/15 ring-1 ring-slate-800/80 sm:min-h-[216px]">
+    <div
+      class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_85%_60%_at_50%_92%,rgba(6,78,59,0.85),rgba(15,23,42,0)_72%)] sm:bg-[radial-gradient(ellipse_65%_120%_at_82%_50%,rgba(6,78,59,0.85),rgba(15,23,42,0)_70%)]"
+      aria-hidden="true"
+    ></div>
 
-    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">{tournament.name}</h1>
+    <div class="relative z-10 h-1.5 w-full bg-emerald-500"></div>
 
-    <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-600 pt-0.5">
-      <div class="inline-flex items-center gap-1.5">
-        <svg
-          class="h-4 w-4 text-emerald-600 shrink-0"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-          <circle cx="12" cy="10" r="3" />
-        </svg>
-        <span>{tournament.location}</span>
+    <div
+      class="hidden sm:block pointer-events-none absolute -top-3 right-9 h-60 w-60 rounded-full border-2 border-emerald-500/20"
+      aria-hidden="true"
+    ></div>
+
+    <div class="relative z-10 flex flex-col gap-3 px-5 pt-6 pb-48 sm:px-8 sm:py-7 sm:pr-68">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span class="inline-flex items-center gap-2 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-400 border border-emerald-500/35">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+          {tournament.subtitle} · Monte Prince 1
+        </span>
       </div>
 
-      <div class="inline-flex items-center gap-1.5">
-        <svg
-          class="h-4 w-4 text-emerald-600 shrink-0"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
-          <line x1="16" x2="16" y1="2" y2="6" />
-          <line x1="8" x2="8" y1="2" y2="6" />
-          <line x1="3" x2="21" y1="10" y2="10" />
-        </svg>
-        <span class="tabular-nums">{tournament.date}</span>
-      </div>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+        {tournament.name}
+      </h1>
 
-      {tournament.time && (
+      <p class="text-sm text-slate-300 max-w-lg">
+        Acompanhe a classificação, os confrontos e os destaques da quadra.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-200 pt-1">
         <div class="inline-flex items-center gap-1.5">
           <svg
-            class="h-4 w-4 text-emerald-600 shrink-0"
+            class="h-4 w-4 text-emerald-400 shrink-0"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -69,12 +51,60 @@ const { tournament } = Astro.props
             stroke-linejoin="round"
             aria-hidden="true"
           >
-            <circle cx="12" cy="12" r="10" />
-            <polyline points="12 6 12 12 16 14" />
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+            <circle cx="12" cy="10" r="3" />
           </svg>
-          <span>{tournament.time}</span>
+          <span>{tournament.location}</span>
         </div>
-      )}
+
+        <div class="inline-flex items-center gap-1.5">
+          <svg
+            class="h-4 w-4 text-emerald-400 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+            <line x1="16" x2="16" y1="2" y2="6" />
+            <line x1="8" x2="8" y1="2" y2="6" />
+            <line x1="3" x2="21" y1="10" y2="10" />
+          </svg>
+          <span class="tabular-nums">{tournament.date}</span>
+        </div>
+
+        {tournament.time && (
+          <div class="inline-flex items-center gap-1.5">
+            <svg
+              class="h-4 w-4 text-amber-400 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            <span>{tournament.time}</span>
+          </div>
+        )}
+      </div>
     </div>
   </div>
+
+  <img
+    src={`${base}/mascote.webp`}
+    alt="Mascote oficial do Torneio MP1"
+    width="244"
+    height="244"
+    loading="eager"
+    decoding="async"
+    class="pointer-events-none select-none object-contain absolute bottom-2 left-1/2 -translate-x-1/2 z-20 h-44 w-44 sm:bottom-0 sm:left-auto sm:translate-x-0 sm:right-6 sm:h-[244px] sm:w-[244px]"
+  />
 </header>
